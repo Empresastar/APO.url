@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Copiar HTML de Qualquer URL</title>
+
+<style>
+body{
+  background:#111;
+  color:#fff;
+  font-family:Arial;
+  text-align:center;
+  padding:30px;
+}
+
+input{
+  width:80%;
+  padding:12px;
+  border:none;
+  border-radius:8px;
+}
+
+button{
+  padding:12px 25px;
+  margin-top:15px;
+  border:none;
+  border-radius:8px;
+  background:#00ff88;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+pre{
+  margin-top:20px;
+  background:#222;
+  padding:15px;
+  border-radius:10px;
+  max-height:300px;
+  overflow:auto;
+  text-align:left;
+}
+</style>
+</head>
+<body>
+
+<h2>Copiar HTML da URL 🚀</h2>
+
+<input type="text" id="url" placeholder="Cole a URL do site aqui">
+
+<br>
+<button onclick="copiar()">Copiar Código</button>
+
+<pre id="preview"></pre>
+
+<script>
+async function copiar(){
+  let url = document.getElementById("url").value.trim();
+
+  if(!url.startsWith("http")){
+    alert("URL inválida");
+    return;
+  }
+
+  let proxy = "https://api.allorigins.win/raw?url=";
+  let finalURL = proxy + encodeURIComponent(url);
+
+  try{
+    let res = await fetch(finalURL);
+    let html = await res.text();
+
+    document.getElementById("preview").textContent = html;
+    await navigator.clipboard.writeText(html);
+
+    alert("HTML copiado com sucesso 🚀");
+
+  }catch(e){
+    alert("Não foi possível copiar. O site pode bloquear CORS.");
+  }
+}
+</script>
+
+</body>
+</html>
