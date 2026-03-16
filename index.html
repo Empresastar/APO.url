@@ -1,81 +1,98 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-br">
 <head>
-<meta charset="UTF-8">
-<title>Copiar HTML de Qualquer URL</title>
-
-<style>
-body{
-  background:#111;
-  color:#fff;
-  font-family:Arial;
-  text-align:center;
-  padding:30px;
-}
-
-input{
-  width:80%;
-  padding:12px;
-  border:none;
-  border-radius:8px;
-}
-
-button{
-  padding:12px 25px;
-  margin-top:15px;
-  border:none;
-  border-radius:8px;
-  background:#00ff88;
-  font-weight:bold;
-  cursor:pointer;
-}
-
-pre{
-  margin-top:20px;
-  background:#222;
-  padding:15px;
-  border-radius:10px;
-  max-height:300px;
-  overflow:auto;
-  text-align:left;
-}
-</style>
+    <meta charset="UTF-8">
+    <title>Clonador Quântico de Front-end 🌌</title>
+    <style>
+        body { background: #050505; color: #00ff88; font-family: 'Courier New', monospace; text-align: center; padding: 20px; }
+        .quantum-box { max-width: 900px; margin: auto; border: 2px solid #00ff88; padding: 25px; border-radius: 5px; box-shadow: 0 0 20px #00ff88; }
+        input { width: 100%; padding: 15px; background: #000; border: 1px solid #00ff88; color: #00ff88; font-size: 16px; margin-bottom: 20px; outline: none; }
+        .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .status-card { background: #111; padding: 10px; border: 1px solid #333; font-size: 12px; }
+        button { width: 100%; padding: 15px; background: #00ff88; color: #000; border: none; font-weight: bold; cursor: pointer; text-transform: uppercase; }
+        pre { background: #000; padding: 15px; border: 1px solid #00ff88; max-height: 300px; overflow: auto; text-align: left; color: #00ff88; font-size: 11px; margin-top: 20px; }
+        .loading { animation: blink 0.5s infinite; }
+        @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 1; } }
+    </style>
 </head>
 <body>
 
-<h2>Copiar HTML da URL 🚀</h2>
+<div class="quantum-box">
+    <h2>Quantum Scraper System v2.0 🌌</h2>
+    <input type="text" id="target" placeholder="URL DO ALVO" value="https://">
+    
+    <div class="status-grid">
+        <div class="status-card" id="proxy1">Proxy Alpha: IDLE</div>
+        <div class="status-card" id="proxy2">Proxy Beta: IDLE</div>
+        <div class="status-card" id="proxy3">Proxy Gamma: IDLE</div>
+        <div class="status-card" id="proxy4">Proxy Delta: IDLE</div>
+    </div>
 
-<input type="text" id="url" placeholder="Cole a URL do site aqui">
+    <button onclick="processamentoQuantico()">Executar Captura Simultânea</button>
 
-<br>
-<button onclick="copiar()">Copiar Código</button>
-
-<pre id="preview"></pre>
+    <pre id="output">DEBUG: Sistema pronto para processamento...</pre>
+</div>
 
 <script>
-async function copiar(){
-  let url = document.getElementById("url").value.trim();
+let capturado = false;
 
-  if(!url.startsWith("http")){
-    alert("URL inválida");
-    return;
-  }
+const proxies = [
+    { name: "Alpha", url: (u) => `https://api.allorigins.win/get?url=${encodeURIComponent(u)}` },
+    { name: "Beta",  url: (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}` },
+    { name: "Gamma", url: (u) => `https://thingproxy.freeboard.io/fetch/${u}` },
+    { name: "Delta", url: (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}` }
+];
 
-  let proxy = "https://api.allorigins.win/raw?url=";
-  let finalURL = proxy + encodeURIComponent(url);
+async function processamentoQuantico() {
+    const url = document.getElementById('target').value;
+    const output = document.getElementById('output');
+    capturado = false;
 
-  try{
-    let res = await fetch(finalURL);
-    let html = await res.text();
+    output.innerText = "INICIANDO SUPERPOSIÇÃO DE REQUISIÇÕES...";
 
-    document.getElementById("preview").textContent = html;
-    await navigator.clipboard.writeText(html);
+    // Dispara todas as tentativas AO MESMO TEMPO (Paralelismo Quântico)
+    const promessas = proxies.map((p, index) => tentarProxy(p, url, index + 1));
 
-    alert("HTML copiado com sucesso 🚀");
+    // O primeiro que conseguir "vence" a corrida
+    try {
+        await Promise.any(promessas);
+    } catch (e) {
+        output.innerText = "ERRO: Todas as realidades de conexão foram bloqueadas pelo Firewall do alvo.";
+    }
+}
 
-  }catch(e){
-    alert("Não foi possível copiar. O site pode bloquear CORS.");
-  }
+async function tentarProxy(proxy, target, id) {
+    const card = document.getElementById(`proxy${id}`);
+    card.innerText = `Proxy ${proxy.name}: TENTANDO...`;
+    card.classList.add('loading');
+
+    try {
+        const response = await fetch(proxy.url(target));
+        let code = "";
+
+        if (proxy.name === "Alpha") {
+            const json = await response.json();
+            code = json.contents;
+        } else {
+            code = await response.text();
+        }
+
+        if (code && code.length > 500 && !capturado) {
+            capturado = true;
+            document.getElementById('output').innerText = code;
+            card.innerText = `Proxy ${proxy.name}: SUCESSO ✅`;
+            card.classList.remove('loading');
+            card.style.borderColor = "#00ff88";
+            
+            await navigator.clipboard.writeText(code);
+            alert("SISTEMA QUÂNTICO: Código extraído e copiado via Proxy " + proxy.name);
+            return true;
+        }
+    } catch (err) {
+        card.innerText = `Proxy ${proxy.name}: FALHA ❌`;
+        card.classList.remove('loading');
+        throw err;
+    }
 }
 </script>
 
